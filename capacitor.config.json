@@ -1,0 +1,6 @@
+{
+  "appId": "com.nexusdeveloper.fincalcpro",
+  "appName": "FinCalc Pro",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
