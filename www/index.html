@@ -2,405 +2,133 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FinCalc Pro - EMI, SIP, GST & Gold Loan</title>
-  <style>
-    :root {
-      --bg-dark: #071317;
-      --bg-card-dark: #0e2228;
-      --bg-card-light: #ffffff;
-      --emerald: #059669;
-      --emerald-bright: #10b981;
-      --gold: #f59e0b;
-      --text-light: #f8fafc;
-      --text-muted: #94a3b8;
-      --text-dark: #0f172a;
-      --border-dark: #1e3a42;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg-dark); color: var(--text-light); padding-bottom: 125px; min-height: 100vh; }
-
-    /* Header */
-    .header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 16px 18px; background: rgba(7, 19, 23, 0.95);
-      border-bottom: 1px solid var(--border-dark); position: sticky; top: 0; z-index: 50;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo-box {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--emerald-bright), #047857);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 20px; color: #fff; box-shadow: 0 0 12px rgba(16,185,129,0.4);
-    }
-    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: 0.5px; }
-    .brand-title span { color: var(--gold); }
-    .brand-sub { font-size: 10px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
-
-    /* Container */
-    .container { padding: 16px; max-width: 500px; margin: 0 auto; }
-    .screen { display: none; animation: fadeIn 0.2s ease; }
-    .screen.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* Dashboard */
-    .hero-card {
-      background: linear-gradient(135deg, #0f2c33, #08181d);
-      border: 1px solid var(--border-dark); border-radius: 18px; padding: 18px; margin-bottom: 16px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .hero-card h2 { font-size: 17px; margin-bottom: 4px; }
-    .hero-card p { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
-    .hero-badge {
-      width: 54px; height: 54px; border-radius: 50%; border: 4px solid var(--emerald-bright);
-      display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: var(--gold); flex-shrink: 0;
-    }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .dash-card {
-      background: var(--bg-card-dark); border: 1px solid var(--border-dark);
-      border-radius: 16px; padding: 16px; cursor: pointer; transition: transform 0.15s, border-color 0.15s;
-    }
-    .dash-card:active { transform: scale(0.97); border-color: var(--emerald-bright); }
-    .dash-card.gold-border { border-color: rgba(245, 158, 11, 0.45); background: linear-gradient(160deg, #1a1b14, #0e2228); }
-    .dash-icon { font-size: 26px; margin-bottom: 10px; }
-    .dash-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-    .dash-desc { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
-    .dash-tag { font-size: 12px; font-weight: 700; color: var(--emerald-bright); }
-    .gold-border .dash-tag { color: var(--gold); }
-
-    /* Calculator White Cards (Matching Reference UI) */
-    .calc-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .back-btn {
-      background: var(--bg-card-dark); color: #fff; border: 1px solid var(--border-dark);
-      padding: 6px 12px; border-radius: 10px; font-size: 13px; cursor: pointer;
-    }
-    .calc-title { font-size: 18px; font-weight: 700; }
-
-    .tab-bar {
-      display: flex; background: var(--bg-card-dark); padding: 4px; border-radius: 12px;
-      margin-bottom: 14px; border: 1px solid var(--border-dark);
-    }
-    .tab-btn {
-      flex: 1; padding: 9px; border: none; border-radius: 9px; background: transparent;
-      color: var(--text-muted); font-weight: 600; font-size: 13px; cursor: pointer;
-    }
-    .tab-btn.active { background: var(--emerald); color: #fff; }
-
-    .result-card {
-      background: var(--bg-card-light); color: var(--text-dark);
-      border-radius: 18px; padding: 18px; text-align: center; margin-bottom: 14px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
-    }
-    .result-label { font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 4px; }
-    .result-value { font-size: 30px; font-weight: 800; color: var(--emerald); margin-bottom: 8px; }
-    .result-sub { display: flex; justify-content: center; gap: 14px; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 10px; }
-    .result-sub b { color: var(--text-dark); }
-
-    .input-card {
-      background: var(--bg-card-light); color: var(--text-dark);
-      border-radius: 18px; padding: 16px; margin-bottom: 14px;
-    }
-    .input-group { margin-bottom: 14px; }
-    .input-group:last-child { margin-bottom: 0; }
-    .input-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .input-row label { font-size: 13px; font-weight: 600; color: #334155; }
-    .num-input {
-      width: 115px; padding: 6px 10px; border: 1.5px solid #cbd5e1; border-radius: 8px;
-      font-size: 14px; font-weight: 700; text-align: right; color: var(--text-dark); outline: none;
-    }
-    .num-input:focus { border-color: var(--emerald); }
-    input[type="range"] { width: 100%; accent-color: var(--emerald); cursor: pointer; }
-
-    .chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .chip {
-      flex: 1; padding: 9px 6px; border-radius: 10px; border: 1.5px solid #cbd5e1;
-      background: #f8fafc; color: #334155; font-weight: 700; font-size: 13px; cursor: pointer; text-align: center;
-    }
-    .chip.active { background: var(--emerald); color: #fff; border-color: var(--emerald); }
-
-    .breakdown-row {
-      display: flex; justify-content: space-between; padding: 8px 0;
-      border-bottom: 1px solid #f1f5f9; font-size: 13px; color: #475569;
-    }
-    .breakdown-row b { color: var(--text-dark); }
-    .total-banner {
-      background: var(--emerald); color: #fff; border-radius: 12px;
-      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
-      font-weight: 700; font-size: 15px; margin-top: 10px;
-    }
-
-    .action-btn {
-      width: 100%; padding: 14px; border: none; border-radius: 12px;
-      background: linear-gradient(135deg, var(--emerald-bright), var(--emerald));
-      color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
-      letter-spacing: 0.4px; margin-top: 6px;
-    }
-    .action-btn:active { opacity: 0.9; }
-
-    /* History */
-    .history-item {
-      background: var(--bg-card-dark); border: 1px solid var(--border-dark);
-      border-radius: 14px; padding: 14px; margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .history-type { font-size: 11px; color: var(--emerald-bright); font-weight: 700; text-transform: uppercase; }
-    .history-val { font-size: 17px; font-weight: 800; margin: 2px 0; }
-    .history-meta { font-size: 11px; color: var(--text-muted); }
-
-    /* Test AdMob Banner Placeholder */
-    .admob-banner {
-      position: fixed; bottom: 62px; left: 0; right: 0; height: 52px;
-      background: #0b1b20; border-top: 1px solid var(--border-dark);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 11px; color: var(--text-muted); z-index: 90;
-    }
-
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; height: 62px;
-      background: #061014; border-top: 1px solid var(--border-dark);
-      display: flex; justify-content: space-around; align-items: center; z-index: 100;
-    }
-    .nav-item {
-      background: none; border: none; color: var(--text-muted);
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 11px; font-weight: 600; cursor: pointer; padding: 6px 14px;
-    }
-    .nav-item.active { color: var(--emerald-bright); }
-    .nav-icon { font-size: 18px; }
-  </style>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>FinCalc Pro</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
-  <!-- Top Header -->
   <div class="header">
-    <div class="brand">
-      <div class="logo-box">F</div>
-      <div>
-        <div class="brand-title">FINCALC <span>PRO</span></div>
-        <div class="brand-sub">Finance Calculator</div>
-      </div>
+    <div class="brand" onclick="showScreen('dashboard')">
+      <div class="logo-box">FC</div>
+      <div><div class="brand-title">FINCALC <span>PRO</span></div><div class="brand-sub">Finance Calculator</div></div>
     </div>
-    <div style="font-size: 12px; color: var(--emerald-bright); font-weight: 700;">INR (₹)</div>
+    <button class="user-pill" id="hdr-user" onclick="showScreen('settings')">Sign In</button>
   </div>
 
   <div class="container">
-
-    <!-- 1. DASHBOARD SCREEN -->
+    <!-- DASHBOARD -->
     <div id="screen-dashboard" class="screen active">
-      <div class="hero-card">
-        <div>
-          <h2>Total Wealth & Planning</h2>
-          <p>Fast, accurate offline calculators for EMI, SIP, GST & Gold Loan.</p>
-        </div>
+      <div class="hero">
+        <div><h2>Total Wealth & Planning</h2><p>Fast, accurate offline calculators for EMI, SIP, GST & Gold Loan.</p></div>
         <div class="hero-badge">₹</div>
       </div>
-
       <div class="grid-2">
         <div class="dash-card" onclick="openCalc('emi')">
-          <div class="dash-icon">🏠</div>
-          <div class="dash-title">EMI Calculator</div>
-          <div class="dash-desc">Home, Car & Personal Loan</div>
-          <div class="dash-tag">Calculate →</div>
+          <div class="icon-wrap"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+          <div class="dash-title">EMI Calculator</div><div class="dash-desc">Home, Car & Personal Loan</div><div class="dash-tag">Calculate →</div>
         </div>
         <div class="dash-card" onclick="openCalc('sip')">
-          <div class="dash-icon">📈</div>
-          <div class="dash-title">SIP Planner</div>
-          <div class="dash-desc">Monthly & Lumpsum Returns</div>
-          <div class="dash-tag">Calculate →</div>
+          <div class="icon-wrap"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+          <div class="dash-title">SIP Planner</div><div class="dash-desc">Monthly & Lumpsum Returns</div><div class="dash-tag">Calculate →</div>
         </div>
         <div class="dash-card" onclick="openCalc('gst')">
-          <div class="dash-icon">🧾</div>
-          <div class="dash-title">GST Calculator</div>
-          <div class="dash-desc">CGST, SGST & Share Receipt</div>
-          <div class="dash-tag">5% - 28% →</div>
+          <div class="icon-wrap"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg></div>
+          <div class="dash-title">GST Calculator</div><div class="dash-desc">CGST, SGST & Share Receipt</div><div class="dash-tag">5% - 28% →</div>
         </div>
-        <div class="dash-card gold-border" onclick="openCalc('gold')">
-          <div class="dash-icon">🪙</div>
-          <div class="dash-title">Gold Loan</div>
-          <div class="dash-desc">18K, 22K, 24K & LTV Value</div>
-          <div class="dash-tag">Check Value →</div>
+        <div class="dash-card gold" onclick="openCalc('gold')">
+          <div class="icon-wrap"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 12h6M10 16l4-8"/></svg></div>
+          <div class="dash-title">Gold Loan</div><div class="dash-desc">18K, 22K, 24K & LTV Value</div><div class="dash-tag">Check Value →</div>
         </div>
       </div>
     </div>
 
-    <!-- 2. EMI CALCULATOR -->
+    <!-- EMI -->
     <div id="screen-emi" class="screen">
-      <div class="calc-header">
-        <button class="back-btn" onclick="switchTab('dashboard')">← Back</button>
-        <div class="calc-title">EMI Calculator</div>
+      <div class="calc-head"><button class="back-btn" onclick="showScreen('dashboard')">← Back</button><h3>EMI Calculator</h3></div>
+      <div class="res-card"><div class="res-lbl">Monthly EMI</div><div class="res-val" id="emi-out">₹21,247</div><div class="res-sub"><span>Interest: <b id="emi-int"></b></span><span>Total: <b id="emi-tot"></b></span></div></div>
+      <div class="in-card">
+        <div class="in-grp"><div class="in-row"><label>Loan Amount (₹)</label><input type="number" id="emi-amt" class="num-in" value="1000000" oninput="calcEMI()"></div><input type="range" min="10000" max="10000000" step="10000" value="1000000" oninput="syncVal('emi-amt',this.value,calcEMI)"></div>
+        <div class="in-grp"><div class="in-row"><label>Interest (% p.a.)</label><input type="number" id="emi-rate" class="num-in" value="10" step="0.1" oninput="calcEMI()"></div><input type="range" min="1" max="30" step="0.25" value="10" oninput="syncVal('emi-rate',this.value,calcEMI)"></div>
+        <div class="in-grp"><div class="in-row"><label>Tenure (Years)</label><input type="number" id="emi-yrs" class="num-in" value="5" oninput="calcEMI()"></div><input type="range" min="1" max="30" value="5" oninput="syncVal('emi-yrs',this.value,calcEMI)"></div>
       </div>
-      <div class="result-card">
-        <div class="result-label">Monthly EMI</div>
-        <div class="result-value" id="emi-out">₹21,247</div>
-        <div class="result-sub">
-          <span>Interest: <b id="emi-int">₹2,74,823</b></span>
-          <span>Total: <b id="emi-tot">₹12,74,823</b></span>
-        </div>
-      </div>
-      <div class="input-card">
-        <div class="input-group">
-          <div class="input-row"><label>Loan Amount (₹)</label><input type="number" id="emi-amt" class="num-input" value="1000000" oninput="calcEMI()"></div>
-          <input type="range" min="10000" max="10000000" step="10000" value="1000000" oninput="emiAmtSync(this.value)">
-        </div>
-        <div class="input-group">
-          <div class="input-row"><label>Interest Rate (% p.a.)</label><input type="number" id="emi-rate" class="num-input" value="10" step="0.1" oninput="calcEMI()"></div>
-          <input type="range" min="1" max="30" step="0.25" value="10" oninput="emiRateSync(this.value)">
-        </div>
-        <div class="input-group">
-          <div class="input-row"><label>Tenure (Years)</label><input type="number" id="emi-years" class="num-input" value="5" oninput="calcEMI()"></div>
-          <input type="range" min="1" max="30" step="1" value="5" oninput="emiYearsSync(this.value)">
-        </div>
-      </div>
-      <button class="action-btn" onclick="saveAndShare('EMI', document.getElementById('emi-out').innerText, 'Loan: ₹'+document.getElementById('emi-amt').value)">SAVE & SHARE RESULT</button>
+      <button class="act-btn" onclick="saveShare('EMI',document.getElementById('emi-out').innerText,'Loan: ₹'+document.getElementById('emi-amt').value)">SAVE & SHARE RESULT</button>
     </div>
 
-    <!-- 3. SIP CALCULATOR -->
+    <!-- SIP -->
     <div id="screen-sip" class="screen">
-      <div class="calc-header">
-        <button class="back-btn" onclick="switchTab('dashboard')">← Back</button>
-        <div class="calc-title">SIP Calculator</div>
+      <div class="calc-head"><button class="back-btn" onclick="showScreen('dashboard')">← Back</button><h3>SIP Calculator</h3></div>
+      <div class="tab-bar"><button class="tab-btn active" id="sip-m" onclick="setSip('monthly')">Monthly SIP</button><button class="tab-btn" id="sip-l" onclick="setSip('lumpsum')">Lumpsum</button></div>
+      <div class="res-card"><div class="res-lbl">Expected Wealth</div><div class="res-val" id="sip-out"></div><div class="res-sub"><span>Invested: <b id="sip-inv"></b></span><span>Returns: <b id="sip-ret"></b></span></div></div>
+      <div class="in-card">
+        <div class="in-grp"><div class="in-row"><label id="sip-lbl">Monthly Investment (₹)</label><input type="number" id="sip-amt" class="num-in" value="15000" oninput="calcSIP()"></div><input type="range" min="500" max="200000" step="500" value="15000" oninput="syncVal('sip-amt',this.value,calcSIP)"></div>
+        <div class="in-grp"><div class="in-row"><label>Expected Return (%)</label><input type="number" id="sip-rate" class="num-in" value="12" step="0.5" oninput="calcSIP()"></div><input type="range" min="1" max="30" step="0.5" value="12" oninput="syncVal('sip-rate',this.value,calcSIP)"></div>
+        <div class="in-grp"><div class="in-row"><label>Time Period (Years)</label><input type="number" id="sip-yrs" class="num-in" value="10" oninput="calcSIP()"></div><input type="range" min="1" max="40" value="10" oninput="syncVal('sip-yrs',this.value,calcSIP)"></div>
       </div>
-      <div class="tab-bar">
-        <button class="tab-btn active" id="btn-sip-monthly" onclick="setSipMode('monthly')">Monthly SIP</button>
-        <button class="tab-btn" id="btn-sip-lump" onclick="setSipMode('lumpsum')">Lumpsum</button>
-      </div>
-      <div class="result-card">
-        <div class="result-label">Expected Wealth</div>
-        <div class="result-value" id="sip-out">₹34,85,086</div>
-        <div class="result-sub">
-          <span>Invested: <b id="sip-inv">₹18,00,000</b></span>
-          <span>Returns: <b id="sip-ret">₹16,85,086</b></span>
-        </div>
-      </div>
-      <div class="input-card">
-        <div class="input-group">
-          <div class="input-row"><label id="sip-amt-label">Monthly Investment (₹)</label><input type="number" id="sip-amt" class="num-input" value="15000" oninput="calcSIP()"></div>
-          <input type="range" min="500" max="200000" step="500" value="15000" oninput="sipAmtSync(this.value)">
-        </div>
-        <div class="input-group">
-          <div class="input-row"><label>Expected Return (% p.a.)</label><input type="number" id="sip-rate" class="num-input" value="12" step="0.5" oninput="calcSIP()"></div>
-          <input type="range" min="1" max="30" step="0.5" value="12" oninput="sipRateSync(this.value)">
-        </div>
-        <div class="input-group">
-          <div class="input-row"><label>Time Period (Years)</label><input type="number" id="sip-years" class="num-input" value="10" oninput="calcSIP()"></div>
-          <input type="range" min="1" max="40" step="1" value="10" oninput="sipYearsSync(this.value)">
-        </div>
-      </div>
-      <button class="action-btn" onclick="saveAndShare('SIP', document.getElementById('sip-out').innerText, 'Invested: '+document.getElementById('sip-inv').innerText)">SAVE & SHARE RESULT</button>
+      <button class="act-btn" onclick="saveShare('SIP',document.getElementById('sip-out').innerText,'Invested: '+document.getElementById('sip-inv').innerText)">SAVE & SHARE RESULT</button>
     </div>
 
-    <!-- 4. GST CALCULATOR -->
+    <!-- GST -->
     <div id="screen-gst" class="screen">
-      <div class="calc-header">
-        <button class="back-btn" onclick="switchTab('dashboard')">← Back</button>
-        <div class="calc-title">GST Calculator</div>
+      <div class="calc-head"><button class="back-btn" onclick="showScreen('dashboard')">← Back</button><h3>GST Calculator</h3></div>
+      <div class="tab-bar"><button class="tab-btn active" id="gst-a" onclick="setGst('add')">Add GST (+)</button><button class="tab-btn" id="gst-r" onclick="setGst('rem')">Remove GST (-)</button></div>
+      <div class="in-card">
+        <div class="in-grp"><div class="in-row"><label>Original Amount (₹)</label><input type="number" id="gst-amt" class="num-in" value="50000" oninput="calcGST()"></div></div>
+        <div class="chips"><button class="chip" onclick="setGstR(5,this)">5%</button><button class="chip" onclick="setGstR(12,this)">12%</button><button class="chip active" onclick="setGstR(18,this)">18%</button><button class="chip" onclick="setGstR(28,this)">28%</button></div>
       </div>
-      <div class="tab-bar">
-        <button class="tab-btn active" id="btn-gst-add" onclick="setGstMode('add')">Add GST (+)</button>
-        <button class="tab-btn" id="btn-gst-rem" onclick="setGstMode('remove')">Remove GST (-)</button>
+      <div class="in-card">
+        <div class="brow"><span>Net Amount:</span><b id="gst-net"></b></div>
+        <div class="brow"><span>GST (<span id="gst-rl">18</span>%):</span><b id="gst-tax"></b></div>
+        <div class="brow"><span>CGST (<span id="cg-r">9</span>%): <b id="gst-cg"></b></span><span>SGST (<span id="sg-r">9</span>%): <b id="gst-sg"></b></span></div>
+        <div class="tot-bar"><span>Total Amount:</span><span id="gst-tot"></span></div>
       </div>
-      <div class="input-card">
-        <div class="input-group">
-          <div class="input-row"><label>Original Amount (₹)</label><input type="number" id="gst-amt" class="num-input" value="50000" oninput="calcGST()"></div>
-        </div>
-        <div class="input-group">
-          <label style="font-size:13px;font-weight:600;color:#334155;display:block;margin-bottom:8px;">GST Tax Rate:</label>
-          <div class="chip-row">
-            <button class="chip" onclick="setGstRate(5, this)">5%</button>
-            <button class="chip" onclick="setGstRate(12, this)">12%</button>
-            <button class="chip active" onclick="setGstRate(18, this)">18%</button>
-            <button class="chip" onclick="setGstRate(28, this)">28%</button>
-          </div>
-        </div>
-      </div>
-      <div class="input-card">
-        <div class="breakdown-row"><span>Net Amount:</span><b id="gst-net">₹50,000</b></div>
-        <div class="breakdown-row"><span>GST Amount (<span id="gst-r-lbl">18</span>%):</span><b id="gst-tax">₹9,000</b></div>
-        <div class="breakdown-row"><span>CGST (<span id="cgst-r">9</span>%): <b id="gst-cgst">₹4,500</b></span><span>SGST (<span id="sgst-r">9</span>%): <b id="gst-sgst">₹4,500</b></span></div>
-        <div class="total-banner"><span>Total Amount:</span><span id="gst-total">₹59,000</span></div>
-      </div>
-      <button class="action-btn" onclick="saveAndShare('GST', document.getElementById('gst-total').innerText, 'GST ('+gstRate+'%): '+document.getElementById('gst-tax').innerText)">COPY & SHARE RECEIPT</button>
+      <button class="act-btn" onclick="saveShare('GST',document.getElementById('gst-tot').innerText,'GST: '+document.getElementById('gst-tax').innerText)">COPY & SHARE RECEIPT</button>
     </div>
 
-    <!-- 5. GOLD LOAN CALCULATOR -->
+    <!-- GOLD -->
     <div id="screen-gold" class="screen">
-      <div class="calc-header">
-        <button class="back-btn" onclick="switchTab('dashboard')">← Back</button>
-        <div class="calc-title">Gold Loan Calculator</div>
+      <div class="calc-head"><button class="back-btn" onclick="showScreen('dashboard')">← Back</button><h3>Gold Loan Calculator</h3></div>
+      <div class="res-card"><div class="res-lbl">Estimated Loan (75% LTV)</div><div class="res-val" id="gold-loan"></div><div class="res-sub"><span>Gold Value: <b id="gold-val"></b></span></div></div>
+      <div class="in-card">
+        <div class="in-grp"><div class="in-row"><label>Gold Weight (Grams)</label><input type="number" id="gold-wt" class="num-in" value="100" oninput="calcGold()"></div><input type="range" min="1" max="500" value="100" oninput="syncVal('gold-wt',this.value,calcGold)"></div>
+        <div class="in-grp"><div class="chips"><button class="chip" onclick="setGoldK(18,this)">18K</button><button class="chip active" onclick="setGoldK(22,this)">22K</button><button class="chip" onclick="setGoldK(24,this)">24K</button></div></div>
+        <div class="in-grp"><div class="in-row"><label>24K Rate / Gram (₹)</label><input type="number" id="gold-rt" class="num-in" value="7600" oninput="calcGold()"></div></div>
       </div>
-      <div class="result-card">
-        <div class="result-label">Estimated Loan Amount</div>
-        <div class="result-value" id="gold-loan">₹5,25,000</div>
-        <div class="result-sub">
-          <span>Gold Value: <b id="gold-val">₹7,00,000</b></span>
-          <span>LTV: <b>75%</b></span>
-        </div>
-      </div>
-      <div class="input-card">
-        <div class="input-group">
-          <div class="input-row"><label>Gold Weight (Grams)</label><input type="number" id="gold-wt" class="num-input" value="100" oninput="calcGold()"></div>
-          <input type="range" min="1" max="500" step="1" value="100" oninput="goldWtSync(this.value)">
-        </div>
-        <div class="input-group">
-          <label style="font-size:13px;font-weight:600;color:#334155;display:block;margin-bottom:8px;">Gold Purity (Karat):</label>
-          <div class="chip-row">
-            <button class="chip" onclick="setGoldKarat(18, this)">18K</button>
-            <button class="chip active" onclick="setGoldKarat(22, this)">22K</button>
-            <button class="chip" onclick="setGoldKarat(24, this)">24K</button>
-          </div>
-        </div>
-        <div class="input-group">
-          <div class="input-row"><label>24K Gold Rate / Gram (₹)</label><input type="number" id="gold-rate" class="num-input" value="7600" oninput="calcGold()"></div>
-        </div>
-      </div>
-      <button class="action-btn" onclick="saveAndShare('Gold Loan', document.getElementById('gold-loan').innerText, document.getElementById('gold-wt').value+'g ('+goldKarat+'K)')">SAVE & SHARE ESTIMATE</button>
+      <button class="act-btn" onclick="saveShare('Gold Loan',document.getElementById('gold-loan').innerText,document.getElementById('gold-wt').value+'g ('+goldK+'K)')">SAVE & SHARE ESTIMATE</button>
     </div>
 
-    <!-- 6. HISTORY SCREEN -->
+    <!-- HISTORY -->
     <div id="screen-history" class="screen">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h2 style="font-size:18px;">Saved History</h2>
-        <button class="back-btn" onclick="clearHistory()">Clear All</button>
-      </div>
-      <div id="history-list"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3>Saved History</h3><button class="back-btn" onclick="clearHist()">Clear All</button></div>
+      <div id="hist-list"></div>
     </div>
 
+    <!-- SETTINGS & GMAIL LOGIN -->
+    <div id="screen-settings" class="screen">
+      <h3 style="margin-bottom:14px">Account & Settings</h3>
+      <div class="set-card">
+        <div style="font-size:15px;font-weight:700;margin-bottom:4px">Gmail Account</div>
+        <div id="set-status" style="font-size:12px;color:#94a3b8">Not signed in</div>
+        <button id="btn-g-in" class="g-btn" onclick="gmailLogin()">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3.1-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-3.9-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+          Continue with Google
+        </button>
+        <button id="btn-g-out" class="back-btn" style="width:100%;margin-top:12px;display:none" onclick="gmailLogout()">Sign Out</button>
+      </div>
+      <div class="set-card">
+        <div style="font-size:14px;font-weight:700">FinCalc Pro v1.0</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:4px">Developer: Nexus Developer • 100% Offline Ready</div>
+      </div>
+    </div>
   </div>
 
-  <!-- AdMob Test Banner Placeholder -->
-  <div class="admob-banner" id="admob-banner">
-    AdMob Test Banner (ca-app-pub-3940256099942544/6300978111)
+  <div class="admob-bar">AdMob Test Banner (ca-app-pub-3940256099942544/6300978111)</div>
+
+  <div class="bnav">
+    <button class="nbtn active" id="nav-dashboard" onclick="showScreen('dashboard')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home</button>
+    <button class="nbtn" id="nav-emi" onclick="openCalc('emi')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg>Calc</button>
+    <button class="nbtn" id="nav-history" onclick="showScreen('history')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>History</button>
+    <button class="nbtn" id="nav-settings" onclick="showScreen('settings')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</button>
   </div>
-
-  <!-- Bottom Navigation -->
-  <div class="bottom-nav">
-    <button class="nav-item active" id="nav-dashboard" onclick="switchTab('dashboard')"><span class="nav-icon">🏠</span>Dashboard</button>
-    <button class="nav-item" id="nav-emi" onclick="openCalc('emi')"><span class="nav-icon">🧮</span>Calculators</button>
-    <button class="nav-item" id="nav-history" onclick="switchTab('history')"><span class="nav-icon">🕒</span>History</button>
-  </div>
-
-  <script>
-    // AdMob Test IDs Config (Baad mein real IDs yahan replace honge)
-    const ADMOB_CONFIG = {
-      bannerId: "ca-app-pub-3940256099942544/6300978111",
-      interstitialId: "ca-app-pub-3940256099942544/1033173712",
-      appOpenId: "ca-app-pub-3940256099942544/9257395921"
-    };
-
-    let adActionCount = 0;
-    function triggerInterstitialIfReady() {
-      adActionCount++;
-      if (adActionCount % 3 === 0 && window.AndroidAdMob && window.AndroidAdMob.showInterstitial) {
-        window.AndroidAdMob.showInterstitial();
-      }
-    }
-
-    const fmtINR = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
-
-    function switchTab(name) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      document.getElementById('screen-' + name).classList.add
+  <script src="app.js"></script>
+</body>
+</html>
