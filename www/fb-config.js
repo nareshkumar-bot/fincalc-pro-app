@@ -1,0 +1,1 @@
+const FB_CFG = {"apiKey":"AIzaSyA1pLCqyjr5m8AHpXPrUlPNjGaCelOlaSY","projectId":"fincalc-pro-ae2cf"};
