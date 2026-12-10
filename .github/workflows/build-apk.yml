@@ -1,42 +1,33 @@
 name: Build FinCalc Pro APK
-
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '20'
-
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-
-      - name: Install Dependencies & Add Android
+      - name: Install, Icons & AdMob Setup
         run: |
           npm install
           npx cap add android
+          npx capacitor-assets generate --android
+          sed -i 's|</application>|<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-7705697526952219~7789234254"/></application>|' android/app/src/main/AndroidManifest.xml
           npx cap sync android
-
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: FinCalc-Pro-Debug-APK
+          name: FinCalc-Pro-v1.1-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk

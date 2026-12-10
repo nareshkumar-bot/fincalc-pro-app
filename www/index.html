@@ -9,14 +9,12 @@
 <body>
   <div class="header">
     <div class="brand" onclick="showScreen('dashboard')">
-      <div class="logo-box">FC</div>
+      <img src="logo.png" class="logo-img" alt="FC" />
       <div><div class="brand-title">FINCALC <span>PRO</span></div><div class="brand-sub">12-in-1 Finance Suite</div></div>
     </div>
-    <button class="user-pill" id="hdr-user" onclick="showScreen('settings')">Sign In</button>
   </div>
 
   <div class="container">
-    <!-- DASHBOARD -->
     <div id="screen-dashboard" class="screen active">
       <div class="hero">
         <div><h2>All-in-One Finance Tools</h2><p>EMI, SIP, GST, Gold Loan, FD, RD, PPF, Byaj & Cash Counter.</p></div>
@@ -25,57 +23,49 @@
       <div class="grid-2" id="dash-grid"></div>
     </div>
 
-    <!-- DYNAMIC CALCULATOR SCREEN -->
     <div id="screen-calc" class="screen">
       <div class="calc-head"><button class="back-btn" onclick="showScreen('dashboard')">← Back</button><h3 id="c-title">Calculator</h3></div>
-      <div class="res-card">
-        <div class="res-lbl" id="r-lbl">Result</div>
-        <div class="res-val" id="r-val">₹0</div>
-        <div class="res-sub"><span id="r-s1"></span><span id="r-s2"></span></div>
-      </div>
+      <div class="res-card"><div class="res-lbl" id="r-lbl">Result</div><div class="res-val" id="r-val">₹0</div><div class="res-sub"><span id="r-s1"></span><span id="r-s2"></span></div></div>
       <div class="in-card" id="c-inputs"></div>
       <button class="act-btn" onclick="saveShare()">SAVE & SHARE RESULT</button>
     </div>
 
-    <!-- HISTORY -->
     <div id="screen-history" class="screen">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3>Saved History</h3><button class="back-btn" onclick="clearHist()">Clear All</button></div>
       <div id="hist-list"></div>
     </div>
 
-    <!-- SETTINGS & FIREBASE AUTH -->
     <div id="screen-settings" class="screen">
       <h3 style="margin-bottom:14px">Account & Settings</h3>
       <div id="auth-box" class="set-card">
-        <div style="font-size:15px;font-weight:700;margin-bottom:10px">Login / Create Account</div>
-        <input id="au-name" placeholder="Full Name (for Sign Up)" style="width:100%;padding:10px;border-radius:8px;border:1px solid #1e3a42;background:#071317;color:#fff;margin-bottom:8px" />
-        <input id="au-email" type="email" placeholder="Email Address" style="width:100%;padding:10px;border-radius:8px;border:1px solid #1e3a42;background:#071317;color:#fff;margin-bottom:8px" />
-        <input id="au-pass" type="password" placeholder="Password (min 6 chars)" style="width:100%;padding:10px;border-radius:8px;border:1px solid #1e3a42;background:#071317;color:#fff;margin-bottom:10px" />
-        <div style="display:flex;gap:8px;margin-bottom:8px">
-          <button class="act-btn" onclick="doAuth('login')">Login</button>
-          <button class="back-btn" style="flex:1" onclick="doAuth('signup')">Sign Up</button>
+        <div class="tab-bar">
+          <button class="tab-btn active" id="at-in" onclick="switchAuthTab('login')">Sign In</button>
+          <button class="tab-btn" id="at-up" onclick="switchAuthTab('signup')">Create Account</button>
         </div>
-        <button class="back-btn" style="width:100%;font-size:12px" onclick="resetPass()">Forgot / Reset Password?</button>
-        <div id="au-msg" style="font-size:12px;color:#10b981;margin-top:8px"></div>
+        <input id="au-name" class="au-in" placeholder="Full Name" style="display:none" />
+        <input id="au-email" class="au-in" type="email" placeholder="Email Address" />
+        <input id="au-pass" class="au-in" type="password" placeholder="Password (min 6 chars)" />
+        <button id="au-submit" class="act-btn" onclick="submitAuth()">Sign In</button>
+        <div style="text-align:center;margin-top:10px"><button style="background:none;border:none;color:#10b981;font-size:12px;cursor:pointer" onclick="resetPass()">Forgot / Reset Password?</button></div>
+        <div id="au-msg" style="font-size:12px;color:#f59e0b;margin-top:8px;text-align:center"></div>
       </div>
 
       <div id="prof-box" class="set-card" style="display:none">
-        <div style="font-size:16px;font-weight:800" id="p-name">User</div>
-        <div style="font-size:12px;color:#94a3b8;margin-bottom:12px" id="p-email"></div>
-        <div style="display:flex;gap:8px">
-          <button class="act-btn" onclick="updateName()">Edit Name</button>
-          <button class="back-btn" onclick="logoutUser()">Logout</button>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <div class="avatar" id="p-av">U</div>
+          <div><div style="font-size:16px;font-weight:800" id="p-name">User</div><div style="font-size:12px;color:#94a3b8" id="p-email"></div></div>
         </div>
+        <div style="display:flex;gap:8px"><button class="act-btn" onclick="updateName()">Edit Name</button><button class="back-btn" onclick="logoutUser()">Logout</button></div>
       </div>
 
       <div class="set-card">
-        <div style="font-size:14px;font-weight:700">FinCalc Pro v1.0</div>
-        <div style="font-size:12px;color:#94a3b8;margin-top:4px">Developer: Nexus Developer • Firebase Auth Ready</div>
+        <div class="set-row" onclick="shareApp()"><span>Share FinCalc Pro</span><span style="color:#10b981">→</span></div>
+        <div class="set-row" onclick="checkUpdate()"><span>Check for Updates</span><span style="color:#94a3b8">v1.1</span></div>
+        <div class="set-row"><span>Developer</span><span style="color:#94a3b8">Nexus Developer</span></div>
       </div>
     </div>
   </div>
 
-  <!-- UPDATE POPUP MODAL -->
   <div id="up-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:200;align-items:center;justify-content:center;padding:20px">
     <div style="background:#0e2228;border:1px solid #10b981;border-radius:18px;padding:20px;max-width:340px;text-align:center">
       <h3 id="up-title" style="color:#f59e0b;margin-bottom:8px">Update Available</h3>
@@ -85,12 +75,11 @@
     </div>
   </div>
 
-  <div class="admob-bar">AdMob Test Banner (Ready for Integration)</div>
   <div class="bnav">
-    <button class="nbtn active" id="nav-dashboard" onclick="showScreen('dashboard')">Home</button>
-    <button class="nbtn" id="nav-emi" onclick="openCalc('emi')">Calc</button>
-    <button class="nbtn" id="nav-history" onclick="showScreen('history')">History</button>
-    <button class="nbtn" id="nav-settings" onclick="showScreen('settings')">Settings</button>
+    <button class="nbtn active" id="nav-dashboard" onclick="showScreen('dashboard')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home</button>
+    <button class="nbtn" id="nav-emi" onclick="openCalc('emi')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg>Calc</button>
+    <button class="nbtn" id="nav-history" onclick="showScreen('history')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>History</button>
+    <button class="nbtn" id="nav-settings" onclick="showScreen('settings')"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</button>
   </div>
   <script src="fb-config.js"></script>
   <script src="calcs.js"></script>
