@@ -78,3 +78,7 @@ input[type="range"] { width: 100%; accent-color: var(--em); }
 .filter-bar::-webkit-scrollbar { display: none; }
 .filter-btn { padding: 7px 14px; border-radius: 20px; border: 1px solid var(--bdr); background: var(--card); color: var(--mut); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .filter-btn.active { background: var(--em); color: #fff; border-color: var(--em); }
+
+.h-actions { display: flex; gap: 6px; margin-top: 6px; justify-content: flex-end; }
+.h-btn { padding: 4px 9px; border-radius: 6px; border: 1px solid var(--bdr); background: rgba(255,255,255,0.06); color: #cbd5e1; font-size: 11px; font-weight: 700; cursor: pointer; }
+.h-btn.del { border-color: rgba(239,68,68,0.4); color: #f87171; }
