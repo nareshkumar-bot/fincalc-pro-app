@@ -37,6 +37,8 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
+          sed -i -E "s/minSdkVersion[[:space:]]*=[[:space:]]*2[0-3]/minSdkVersion = 24/g" android/variables.gradle 2>/dev/null || true
+          sed -i -E "s/minSdkVersion[[:space:]]+2[0-3]/minSdkVersion 24/g" android/app/build.gradle 2>/dev/null || true
           ./gradlew bundleRelease assembleDebug
       - uses: actions/upload-artifact@v4
         with:
