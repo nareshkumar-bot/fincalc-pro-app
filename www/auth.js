@@ -146,3 +146,185 @@ async function submitAuth() {
     renderUser();
   } catch (e) { msg.innerText = "Error: " + e.message; }
 }
+
+async function resetPass() {
+  const email = document.getElementById('au-email').value.trim();
+  const msg = document.getElementById('au-msg');
+  if (!email) return msg.innerText = "Enter your email first.";
+  try {
+    await fbReq("sendOobCode", { requestType: "PASSWORD_RESET", email });
+    msg.innerText = "Reset link sent to " + email;
+  } catch (e) { msg.innerText = "Error: " + e.message; }
+}
+
+async function updateName() {
+  const u = getUser();
+  const n = prompt("Enter new name:", u?.name || "");
+  if (!n || !n.trim() || !u) return;
+  try {
+    const tk = await getValidToken();
+    await fbReq("update", { idToken: tk, displayName: n.trim(), returnSecureToken: true });
+    u.name = n.trim();
+    saveUser(u);
+    renderUser();
+  } catch (e) { alert("Login again to update name."); }
+}
+
+function logoutUser(reason) {
+  localStorage.removeItem('fc_u');
+  localStorage.removeItem('fc_h');
+  renderUser();
+  renderHist();
+  if (reason) {
+    alert(reason);
+    showScreen('settings');
+  }
+}
+
+function renderUser() {
+  const u = getUser();
+  const ab = document.getElementById('auth-box');
+  const pb = document.getElementById('prof-box');
+  if (!ab || !pb) return;
+  ab.style.display = u ? 'none' : 'block';
+  pb.style.display = u ? 'block' : 'none';
+  if (u) {
+    document.getElementById('p-av').innerText = (u.name[0] || 'U').toUpperCase();
+    document.getElementById('p-name').innerText = u.name;
+    document.getElementById('p-email').innerText = u.email + " (Verified)";
+  }
+}
+
+let checkingSid = false;
+async function checkSession() {
+  const u = getUser();
+  if (!u || !u.uid || !u.sid || checkingSid) return;
+  checkingSid = true;
+  try {
+    const tk = await getValidToken();
+    const cloud = await fsRead(u.uid, tk);
+    const remoteSid = cloud?.sessionId?.stringValue;
+    if (remoteSid && remoteSid !== u.sid) {
+      checkingSid = false;
+      logoutUser("Logged out: Your account was opened on another device.");
+      return;
+    }
+    if (cloud?.history?.stringValue) {
+      const localRaw = localStorage.getItem('fc_h') || '[]';
+      if (localRaw === '[]' && cloud.history.stringValue !== '[]') {
+        localStorage.setItem('fc_h', cloud.history.stringValue);
+        renderHist();
+      }
+    }
+  } catch (e) {}
+  checkingSid = false;
+}
+
+async function syncHistoryCloud(list) {
+  const raw = JSON.stringify(list.slice(0, 40));
+  localStorage.setItem('fc_h', raw);
+  const u = getUser();
+  if (!u || !u.uid) return;
+  try {
+    const tk = await getValidToken();
+    await fsWrite(u.uid, tk, { history: raw });
+  } catch (e) {}
+}
+
+async function checkUpdate() {
+  try {
+    const v = await (await fetch(VER_URL + "?t=" + Date.now())).json();
+    if (v.latestVersion && v.latestVersion !== APP_VERSION) {
+      document.getElementById('up-title').innerText = v.title;
+      document.getElementById('up-msg').innerText = v.message;
+      document.getElementById('up-link').href = v.playStoreUrl;
+      document.getElementById('up-modal').style.display = 'flex';
+    }
+  } catch (e) {}
+}
+
+function showScreen(id, nav) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nbtn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + id)?.classList.add('active');
+  document.getElementById('nav-' + (nav || id))?.classList.add('active');
+  if (id === 'history') renderHist();
+  if (id === 'settings') renderUser();
+  checkSession();
+}
+
+function saveShare() {
+  const t = document.getElementById('c-title').innerText;
+  const v = document.getElementById('r-val').innerText;
+  const m = document.getElementById('r-s1').innerText + ' | ' + document.getElementById('r-s2').innerText;
+  const h = JSON.parse(localStorage.getItem('fc_h') || '[]');
+  h.unshift({ t, v, m, d: new Date().toLocaleDateString('en-IN') });
+  syncHistoryCloud(h);
+  const txt = `FinCalc Pro - ${t}\n${v}\n${m}`;
+  if (navigator.share) navigator.share({ title: t, text: txt }).catch(() => {});
+  else { navigator.clipboard?.writeText(txt); alert('Saved to History!'); }
+}
+
+function editHist(i) {
+  const h = JSON.parse(localStorage.getItem('fc_h') || '[]');
+  if (!h[i]) return;
+  const newTitle = prompt("Edit Title / Note:", h[i].t);
+  if (newTitle === null || !newTitle.trim()) return;
+  h[i].t = newTitle.trim();
+  syncHistoryCloud(h);
+  renderHist();
+}
+
+function delHist(i) {
+  const h = JSON.parse(localStorage.getItem('fc_h') || '[]');
+  if (!h[i]) return;
+  if (!confirm("Delete this entry?")) return;
+  h.splice(i, 1);
+  syncHistoryCloud(h);
+  renderHist();
+}
+
+function clearHist() {
+  if (!confirm("Clear all saved history?")) return;
+  syncHistoryCloud([]);
+  renderHist();
+}
+
+const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+
+function renderHist() {
+  const el = document.getElementById('hist-list');
+  if (!el) return;
+  const h = JSON.parse(localStorage.getItem('fc_h') || '[]');
+  el.innerHTML = h.length ? h.map((x, i) => `
+    <div class="hist-item" style="align-items:flex-start">
+      <div style="flex:1;padding-right:8px">
+        <div style="font-size:11px;color:#10b981;font-weight:700">${esc(x.t)}</div>
+        <div style="font-size:17px;font-weight:800">${esc(x.v)}</div>
+        <div style="font-size:11px;color:#94a3b8">${esc(x.m)}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:11px;color:#94a3b8">${esc(x.d)}</div>
+        <div class="h-actions">
+          <button class="h-btn" onclick="editHist(${i})">Edit</button>
+          <button class="h-btn del" onclick="delHist(${i})">Del</button>
+        </div>
+      </div>
+    </div>`).join('') : '<p style="color:#94a3b8;text-align:center;margin-top:30px">No saved history yet.</p>';
+}
+
+function shareApp() {
+  const txt = "Download FinCalc Pro - 20-in-1 Finance Calculator:\nhttps://play.google.com/store/apps/details?id=com.nexusdeveloper.fincalcpro";
+  if (navigator.share) navigator.share({ title: 'FinCalc Pro', text: txt }).catch(() => {});
+  else alert(txt);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  renderDash();
+  renderUser();
+  checkUpdate();
+  initAdMob();
+  checkSession();
+  setInterval(checkSession, 25000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkSession(); });
+});

@@ -36,7 +36,7 @@ const CALCS = [
   { id:'fd', name:'FD Calculator', sub:'Bank Fixed Deposit', cat:'Bank', gold:0 },
   { id:'rd', name:'RD Calculator', sub:'Recurring Deposit', cat:'Bank', gold:0 },
   { id:'byaj', name:'Byaj / Interest', sub:'Simple & Compound', cat:'Daily', gold:0 },
-  { id:'gold', name:'Gold Loan', sub:'18K, 22K, 24K LTV', cat:'Gold', gold:1 },
+  { id:'gold', name:'Gold Loan', sub:'18K, 22K, 24K LTV', cat:'Loan', gold:1 },
   { id:'disc', name:'Discount Calc', sub:'% Off & Final Price', cat:'Shop', gold:0 },
   { id:'profit', name:'Profit Margin', sub:'Cost & Net Profit', cat:'Shop', gold:0 },
   { id:'pct', name:'Percentage', sub:'Marks & Share %', cat:'Daily', gold:0 },
@@ -105,7 +105,7 @@ function getEmiVal(p, rateYr, yrs) {
 function solveGroupA(id, a, b, c, d) {
   if (id === 'emi') {
     const n = Math.max(1, Math.round(c * 12)), e = getEmiVal(a, b, c);
-    return ['Monthly EMI', fmt(e), 'Interest: ' + fmt(e * n - a), 'Total: ' + fmt(e * n)];
+    return ['Monthly EMI', fmt(e), 'Interest: ' + fmt(Math.max(0, e * n - a)), 'Total: ' + fmt(e * n)];
   }
   if (id === 'compare') {
     const e1 = getEmiVal(a, b, d), e2 = getEmiVal(a, c, d);
@@ -181,7 +181,7 @@ function solveGroupA(id, a, b, c, d) {
         if (inc > prev) tx += (Math.min(inc, lim) - prev) * rt;
         prev = lim;
       }
-      tx = tx * 1.04;
+      tx = Math.min(tx, inc - 1200000) * 1.04;
     }
     return ['Annual Tax (New)', fmt(tx), 'Taxable: ' + fmt(inc), 'Monthly: ' + fmt(tx / 12)];
   }
