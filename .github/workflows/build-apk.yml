@@ -40,6 +40,7 @@ jobs:
           sed -i -E "s/minSdkVersion[[:space:]]*=[[:space:]]*2[0-3]/minSdkVersion = 24/g" android/variables.gradle 2>/dev/null || true
           sed -i -E "s/minSdkVersion[[:space:]]+2[0-3]/minSdkVersion 24/g" android/app/build.gradle 2>/dev/null || true
           node -e 'for(const p of ["variables.gradle","app/build.gradle","android/variables.gradle","android/app/build.gradle"]){const fs=require("fs");if(fs.existsSync(p)){fs.writeFileSync(p,fs.readFileSync(p,"utf8").replace(/minSdkVersion(\s*=?\s*)2[0-3]/g,"minSdkVersion$124"));console.log("MINSDK24:",p)}}'
+          node -e 'for(const p of ["variables.gradle","app/build.gradle","android/variables.gradle","android/app/build.gradle"]){const fs=require("fs");if(fs.existsSync(p)){fs.writeFileSync(p,fs.readFileSync(p,"utf8").replace(/compileSdkVersion(\s*=?\s*)3[0-5]/g,"compileSdkVersion$136").replace(/compileSdk(\s*=?\s*)3[0-5]/g,"compileSdk$136").replace(/targetSdkVersion(\s*=?\s*)3[0-5]/g,"targetSdkVersion$136").replace(/targetSdk(\s*=?\s*)3[0-5]/g,"targetSdk$136").replace(/versionCode(\s*=?\s*)2\b/g,"versionCode$13"));console.log("SDK36_PATCHED:",p)}}'
           ./gradlew bundleRelease assembleDebug
       - uses: actions/upload-artifact@v4
         with:

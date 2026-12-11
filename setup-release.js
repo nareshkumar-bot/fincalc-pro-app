@@ -1,7 +1,7 @@
 const fs = require("fs");
 const p = "android/app/build.gradle";
 let g = fs.readFileSync(p, "utf8");
-g = g.replace(/versionCode\s+\d+/, "versionCode 2");
+g = g.replace(/versionCode\s+\d+/, "versionCode 3");
 g = g.replace(/versionName\s+"[^"]+"/, 'versionName "1.1"');
 const signCfg = `signingConfigs {
         release {
